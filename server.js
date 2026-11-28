@@ -55,6 +55,7 @@ async function handleApi(url, res) {
         accrualSource: data.accrualSource,
         sources: data.sources,
         salesCalendar: data.salesCalendar,
+        birthday: data.birthday,
         liveEnabled: live.enabled(),
         live: live.status(),
       });

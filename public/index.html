@@ -51,7 +51,10 @@
     </label>
     <label class="check"><input type="checkbox" id="roundtrip" checked> Round trip</label>
     <label class="check"><input type="checkbox" id="priced-only"> Priced only</label>
+    <label class="check" title="Only trips that can get a Singapore Airlines birthday cake: an SQ-operated flight of 3.5 h or more. Short routes (e.g. Bangkok, Bali, Kuala Lumpur) and partner-only trips are left out."><input type="checkbox" id="bday-only"> 🎂 Birthday cake</label>
+    <label id="bday-wrap" hidden>Your birthday <input type="date" id="bday" aria-describedby="bday-hint"></label>
     <button type="button" id="reset" class="ghost">Reset my edits</button>
+    <p id="bday-hint" class="hint bday-hint" hidden></p>
   </section>
 
 
@@ -183,6 +186,7 @@
   <script src="calendar.js"></script>
   <script src="gflink.js"></script>
   <script src="planner.js"></script>
+  <script src="birthday.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

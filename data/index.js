@@ -7,6 +7,8 @@ const sources = require('./sources.json');
 // fares.network.json: unpriced connecting routes built from verified schedules (scripts/build_network.py).
 const fares = [...require('./fares.sq.json'), ...require('./fares.partners.json'), ...require('./fares.network.json')];
 const { _about: salesAbout, ...salesCalendar } = require('./sales.json');
+// Singapore Airlines birthday cake rules (Economy / Premium Economy).
+const { _about: _bAbout, _shortMilesNote, ...birthday } = require('./birthday.json');
 
 const tierId = (t) => `${t.pct}-${t.classes.join('')}`;
 
@@ -117,7 +119,15 @@ for (const s of salesCalendar.sales) {
   if (!s.market) throw new Error(`Sale ${s.name} needs a market`);
 }
 
+// Birthday cake: known carrier, numbers, excluded airports as IATA codes.
+if (!carriers[birthday.carrier]) throw new Error(`Birthday cake: unknown carrier ${birthday.carrier}`);
+for (const k of ['windowDays', 'minFlightHours', 'minAdvanceDays', 'shortMiles']) {
+  if (!(typeof birthday[k] === 'number' && birthday[k] >= 0)) throw new Error(`Birthday cake: bad ${k}`);
+}
+if (!Array.isArray(birthday.excluded) || !birthday.excluded.every((c) => /^[A-Z]{3}$/.test(c))) throw new Error('Birthday cake: bad excluded list');
+
 module.exports = {
   origin: ORIGIN, airports, carriers, sources, fares, accrualSource: _source,
   salesCalendar: { about: salesAbout, ...salesCalendar },
+  birthday,
 };

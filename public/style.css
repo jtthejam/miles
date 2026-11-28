@@ -90,6 +90,8 @@ details.tiers summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .carrier { font-size: 13px; }
 .flag { font-size: 11px; color: #b06d00; display: block; white-space: normal; max-width: 190px; }
 .flag.mixed-cabin { cursor: help; text-decoration: underline dotted; }
+.flag.cake { color: var(--accent); cursor: help; }
+.bday-hint { flex-basis: 100%; margin: 0; }
 .price::placeholder { color: var(--muted); }
 tr.unpriced td { color: var(--muted); }
 
