@@ -1,0 +1,15 @@
+{
+  "_about": "Singapore Airlines birthday cake rules (unpublished; reported by The MileLion, 18 Dec 2025). Only Economy and Premium Economy rules are used: this app has no Business or First.",
+  "source": {
+    "label": "The MileLion: What's Singapore Airlines' birthday cake policy? (18 Dec 2025)",
+    "url": "https://milelion.com/2025/12/18/whats-singapore-airlines-birthday-cake-policy/"
+  },
+  "carrier": "SQ",
+  "windowDays": 1,
+  "minFlightHours": 3.5,
+  "minAdvanceDays": 7,
+  "excluded": ["DPS", "BKK", "BWN", "DAD", "HAN", "SGN", "CGK", "KUL", "KNO", "PEN", "PNH", "HKT", "REP", "SUB", "RGN"],
+  "excludedNames": "Bali, Bangkok, Brunei, Da Nang, Hanoi, Ho Chi Minh City, Jakarta, Kuala Lumpur, Medan, Penang, Phnom Penh, Phuket, Siem Reap, Surabaya, Yangon",
+  "_shortMilesNote": "Flights not from Singapore (e.g. SQ Barcelona–Madrid) aren't on the list; anything under this great-circle distance is treated as under 3.5 hours. The longest listed route (Hanoi) is ~1,370 mi; Hong Kong (~1,590 mi, ~4 h) qualifies.",
+  "shortMiles": 1400
+}

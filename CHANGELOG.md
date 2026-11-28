@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.25.0 — 2026-11-28
+
+### Added
+- **🎂 Birthday cake filter.** Tick "Birthday cake" to show only trips that can get a Singapore Airlines birthday cake in Economy or Premium Economy: at least one Singapore Airlines-operated flight of 3.5 h or more.
+  - **Hidden:** short Singapore Airlines routes (Bali, Bangkok and Kuala Lumpur in the table; the full list also has Brunei, Da Nang, Hanoi, Ho Chi Minh City, Jakarta, Medan, Penang, Phnom Penh, Phuket, Siem Reap, Surabaya and Yangon) and partner-only trips (cakes are SQ only). Short Singapore Airlines flights away from Singapore (e.g. Barcelona–Madrid) don't count.
+  - Each row names the flight(s) to ask on, e.g. "🎂 Cake on SIN–ZRH" for Singapore Airlines + SWISS to Bordeaux. One cake per direction.
+  - **Your birthday** (optional): checks your Depart and Return dates are within 1 day of it, warns when departure is under 7 days away, and notes that flights into Singapore may not qualify in Economy/Premium Economy.
+  - Applies to the table, map and planner. Remembered in this browser.
+  - Rules are unpublished; from The MileLion (18 Dec 2025). Edit `data/birthday.json` to update.
+
+### Technical
+- `public/birthday.js` (browser + Node): `cakeFor`, `daysFromBirthday`, `checkDates`. Rows carry `birthday: { eligible, legs, reason }`; `/api/meta` carries the rules.
+
 ## v1.24.0 — 2026-10-29
 
 ### Added

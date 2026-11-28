@@ -32,6 +32,7 @@ Add a route by appending to `data/fares.partners.json`; add an airport to `data/
 - **Map**: routes from Singapore on an interactive 3D globe (drag to spin, scroll/pinch to zoom, double-click to recentre) or a flat world map. Colour by miles per SGD or by airline; hover or tap a line or city for details. Uses the same filters as the table.
 
 - **Planner**: enter a miles target and the most trips you'd take (default 50,000 miles, up to 5 trips); get the cheapest combinations of 1 to N tickets that reach it, with no trip you could drop. Follows the filters and class settings above.
+- **🎂 Birthday cake** (checkbox): only trips that can get a Singapore Airlines birthday cake (an SQ-operated flight of 3.5 h or more; short routes such as Bangkok, Bali and Kuala Lumpur, and partner-only trips, are hidden). Add your birthday to check your travel dates are within 1 day of it. Rules in `data/birthday.json`.
 - **Sales calendar** (button, top right): typical yearly sale windows per airline (including main sales run in other markets, dashed), shaded in the airline's colour as Small Sale, Large Sale or Main Sale. Edit `data/sales.json` to update.
 
 Map libraries (d3-geo, topojson-client, world-atlas) are vendored in `public/vendor/`, so there is still nothing to install.

@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString('en-SG');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CABIN_LABEL = { economy: 'Economy', premium: 'Premium Eco' };
-const KEYS = { prices: 'mm-price-overrides-v2', classes: 'mm-classes-v1', carriers: 'mm-carriers-v1', view: 'mm-view-v1', plan: 'mm-plan-v2', keyPrompt: 'mm-key-prompt-dismissed', dates: 'mm-dates-v1', fareDates: 'mm-fare-dates-v1', gfPending: 'mm-gf-pending-v1', filters: 'mm-filters-v1' };
+const KEYS = { prices: 'mm-price-overrides-v2', classes: 'mm-classes-v1', carriers: 'mm-carriers-v1', view: 'mm-view-v1', plan: 'mm-plan-v2', keyPrompt: 'mm-key-prompt-dismissed', dates: 'mm-dates-v1', fareDates: 'mm-fare-dates-v1', gfPending: 'mm-gf-pending-v1', filters: 'mm-filters-v1', birthday: 'mm-birthday-v1' };
 
 let meta = null;
 let rows = [];
@@ -154,6 +154,8 @@ async function init() {
     refresh();
   });
 
+  initBirthday();
+
   $('cal-open').addEventListener('click', () => window.SalesCalendar.open(meta));
 
   loadPlanSettings();
@@ -257,6 +259,43 @@ function useSavedSearch(s) {
   refresh();
 }
 
+// Singapore Airlines birthday cake filter (public/birthday.js, rules in data/birthday.json).
+const cakeOnly = () => $('bday-only').checked;
+const cakeTitle = (r) => `Ask for the cake on one Singapore Airlines flight each way: ${r.birthday.legs.join(' or ')} ` +
+  `(${meta.birthday.minFlightHours} h or more). The return flies into Singapore: Economy and Premium Economy may not qualify on that one.`;
+
+function initBirthday() {
+  const saved = store.get(KEYS.birthday, {});
+  $('bday-only').checked = saved.on === true;
+  if (typeof saved.date === 'string') $('bday').value = saved.date;
+  const save = () => store.set(KEYS.birthday, { on: cakeOnly(), date: $('bday').value || null });
+  $('bday-only').addEventListener('change', () => { save(); renderBirthday(); render(); });
+  $('bday').addEventListener('change', () => { if (!typingYear($('bday').value)) { save(); renderBirthday(); } });
+  renderBirthday();
+}
+
+function renderBirthday() {
+  const on = cakeOnly(), b = meta.birthday;
+  $('bday-wrap').hidden = !on;
+  $('bday-hint').hidden = !on;
+  if (!on) return;
+  const bday = $('bday').value && !typingYear($('bday').value) ? $('bday').value.slice(5) : null; // MM-DD; the year is ignored
+  const out = $('out-date').value, back = $('in-date').value;
+  const days = `${b.windowDays} day${b.windowDays > 1 ? 's' : ''}`;
+  const chk = window.Birthday.checkDates({ out, back, birthday: bday, today: localToday() }, b);
+  const dates = !bday ? `Add your birthday to check your travel dates (Economy and Premium Economy: within ${days} of it).`
+    : !out ? `Set Depart (and Return) under Live prices to check they're within ${days} of your birthday.`
+    : [
+      chk.out ? `✓ Departure ${shortDate(out)} is within ${days} of your birthday.` : `✗ Departure ${shortDate(out)} isn't within ${days} of your birthday.`,
+      back ? (chk.back ? `Return ${shortDate(back)} is in the window too, but flights into Singapore may not qualify in Economy/Premium Economy.` : '') : '',
+      chk.late ? `Departure is under ${b.minAdvanceDays} days away: a cake request may not be honoured.` : '',
+    ].filter(Boolean).join(' ');
+  $('bday-hint').innerHTML = `Showing trips with a Singapore Airlines flight of ${b.minFlightHours} h or more; ` +
+    `short routes (${esc(b.excludedNames)}) and partner-only trips are hidden. ${esc(dates)} ` +
+    `Request it in the Kris chatbot on singaporeair.com (type “human” for Live Chat) with your booking reference, at least ${b.minAdvanceDays} days ahead, ` +
+    `one flight per direction. Rules are unpublished: <a href="${esc(b.source.url)}" target="_blank" rel="noopener">source</a>.`;
+}
+
 function visibleRows() {
   const cabin = $('cabin').value;
   const region = $('region').value;
@@ -268,6 +307,7 @@ function visibleRows() {
     .filter((r) => r.carriers.every((c) => selected.has(c))) // mixed rows need every airline on the trip selected
     .filter((r) => (cabin === 'all' || r.cabin === cabin) && (region === 'all' || r.region === region))
     .filter((r) => !pricedOnly || r.priceSgd != null)
+    .filter((r) => !cakeOnly() || r.birthday?.eligible)
     .sort((a, b) => (key === 'priceSgd' ? val(a) - val(b) : val(b) - val(a)));
 }
 
@@ -316,6 +356,7 @@ function render() {
       r.priceFrom === 'community' && r.community.latest.reports < 2 ? 'Community price from one report: check it' : '',
     ].filter(Boolean).map((f) => `<span class="flag">${esc(f)}</span>`).join('') +
       // Premium Economy ticket with an Economy flight: those miles are an estimate (50% assumed).
+      (cakeOnly() && r.birthday?.eligible ? `<span class="flag cake" title="${esc(cakeTitle(r))}">🎂 Cake on ${esc(r.birthday.legs.join(' or '))}</span>` : '') +
       (r.mixedCabin ? `<span class="flag mixed-cabin" title="${esc(r.cabinNote)}">Economy on ${esc(r.segments.filter((s) => s.cabin === 'economy').map((s) => `${s.from}–${s.to}`).join(', '))}: 50% assumed</span>` : '');
     // Longest connection of the itinerary priced (saved searches and community prices that know it).
     const pl = r.priceFrom === 'search' ? r.search.latest : r.priceFrom === 'community' ? r.community.latest : null;
@@ -470,6 +511,7 @@ function renderDates() {
     ? `Optional: add travel dates to price your trip. Without dates, ${live ? '↻ and G check' : 'G checks'} a trip about 60 days out for 7 nights.`
     : live ? `↻ finds the lowest fare for ${datesLabel()}${flex ? ', keeping the same trip length' : ''}.${cost}${gf}` : gf.trim();
   store.set(KEYS.dates, { outbound: out, inbound: $('in-date').value, flex });
+  renderBirthday(); // checks the dates against your birthday
 }
 
 function initDates() {
